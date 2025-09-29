@@ -6,6 +6,11 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { POS } from "./pages/POS";
+import { Inventory } from "./pages/Inventory";
+import { Reports } from "./pages/Reports";
+import { Commission } from "./pages/Commission";
+import { Users } from "./pages/Users";
+import { Settings } from "./pages/Settings";
 import { BusinessProvider } from "@/contexts/BusinessContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 
@@ -23,6 +28,31 @@ const App = () => (
             <Route path="/pos" element={
               <MainLayout>
                 <POS />
+              </MainLayout>
+            } />
+            <Route path="/inventory" element={
+              <MainLayout>
+                <Inventory />
+              </MainLayout>
+            } />
+            <Route path="/reports" element={
+              <MainLayout>
+                <Reports />
+              </MainLayout>
+            } />
+            <Route path="/commission" element={
+              <MainLayout>
+                <Commission />
+              </MainLayout>
+            } />
+            <Route path="/users" element={
+              <MainLayout>
+                <Users />
+              </MainLayout>
+            } />
+            <Route path="/settings" element={
+              <MainLayout>
+                <Settings />
               </MainLayout>
             } />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
