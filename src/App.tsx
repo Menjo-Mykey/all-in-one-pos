@@ -11,6 +11,7 @@ import { Reports } from "./pages/Reports";
 import { Commission } from "./pages/Commission";
 import { Users } from "./pages/Users";
 import { Settings } from "./pages/Settings";
+import { Services } from "./pages/Services";
 import { BusinessProvider } from "@/contexts/BusinessContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 
@@ -40,7 +41,12 @@ const App = () => (
                 <Reports />
               </MainLayout>
             } />
-            <Route path="/commission" element={
+            <Route path="/services" element={
+              <MainLayout>
+                <Services />
+              </MainLayout>
+            } />
+            <Route path="/commissions" element={
               <MainLayout>
                 <Commission />
               </MainLayout>
