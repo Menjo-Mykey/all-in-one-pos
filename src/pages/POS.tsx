@@ -35,13 +35,20 @@ export const POS: React.FC = () => {
   const [customerContact, setCustomerContact] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'mpesa' | 'card'>('cash');
   const [selectedBarber, setSelectedBarber] = useState('');
+  const [selectedAftercare, setSelectedAftercare] = useState('');
+  const [currentUserRole, setCurrentUserRole] = useState<'accountant' | 'manager' | 'barber'>('accountant'); // Mock role for testing
 
   // Mock data - in real app, this would come from Supabase
   const services = [
-    { id: '1', name: 'Haircut', price: 500, duration: 30 },
-    { id: '2', name: 'Beard Trim', price: 300, duration: 15 },
-    { id: '3', name: 'Hair Wash', price: 200, duration: 10 },
-    { id: '4', name: 'Full Service', price: 800, duration: 60 },
+    { id: '1', name: 'Haircut', price: 500, duration: 30, requiresAftercare: true },
+    { id: '2', name: 'Beard Trim', price: 300, duration: 15, requiresAftercare: true },
+    { id: '3', name: 'Shaving', price: 400, duration: 20, requiresAftercare: true },
+    { id: '4', name: 'Pedicure', price: 600, duration: 45, requiresAftercare: false },
+    { id: '5', name: 'Manicure', price: 500, duration: 40, requiresAftercare: false },
+    { id: '6', name: 'Full Body Massage', price: 1500, duration: 90, requiresAftercare: false },
+    { id: '7', name: 'Body Scrub', price: 800, duration: 60, requiresAftercare: false },
+    { id: '8', name: 'Nail Tech Services', price: 700, duration: 50, requiresAftercare: false },
+    { id: '9', name: 'Full Service Package', price: 1200, duration: 90, requiresAftercare: true },
   ];
 
   const products = [
@@ -55,6 +62,12 @@ export const POS: React.FC = () => {
     { id: '1', name: 'Mike Johnson', commission: 40 },
     { id: '2', name: 'David Brown', commission: 35 },
     { id: '3', name: 'Alex Wilson', commission: 45 },
+  ];
+
+  const aftercareStaff = [
+    { id: '1', name: 'Sarah Martinez', commission: 20 },
+    { id: '2', name: 'John Davis', commission: 20 },
+    { id: '3', name: 'Emma Thompson', commission: 25 },
   ];
 
   const addToCart = (item: any, type: 'service' | 'product') => {
@@ -96,7 +109,21 @@ export const POS: React.FC = () => {
 
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
+  const hasAftercare = cart.some(item => {
+    const service = services.find(s => s.id === item.id && item.type === 'service');
+    return service?.requiresAftercare;
+  });
+
   const completeSale = () => {
+    if (currentUserRole !== 'accountant') {
+      toast({
+        title: "Permission Denied",
+        description: "Only accountants can complete sales",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (cart.length === 0) {
       toast({
         title: "Error",
@@ -115,6 +142,15 @@ export const POS: React.FC = () => {
       return;
     }
 
+    if (selectedBusiness?.type === 'triplek' && hasAftercare && !selectedAftercare) {
+      toast({
+        title: "Error",
+        description: "Please select aftercare staff for services requiring aftercare",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // In real app, this would save to Supabase
     toast({
       title: "Sale Completed",
@@ -126,6 +162,7 @@ export const POS: React.FC = () => {
     setCustomerName('');
     setCustomerContact('');
     setSelectedBarber('');
+    setSelectedAftercare('');
   };
 
   if (!selectedBusiness) {
@@ -261,6 +298,21 @@ export const POS: React.FC = () => {
             <CardTitle>Customer Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Mock Role Selector - Remove when auth is implemented */}
+            <div>
+              <label className="text-sm font-medium">Current User Role (Testing)</label>
+              <Select value={currentUserRole} onValueChange={(value: any) => setCurrentUserRole(value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="accountant">Accountant</SelectItem>
+                  <SelectItem value="manager">Manager</SelectItem>
+                  <SelectItem value="barber">Barber</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Separator />
             <div>
               <label className="text-sm font-medium">Customer Name</label>
               <Input
@@ -278,26 +330,50 @@ export const POS: React.FC = () => {
               />
             </div>
             {selectedBusiness.type === 'triplek' && (
-              <div>
-                <label className="text-sm font-medium">
-                  Barber <span className="text-destructive">*</span>
-                </label>
-                <Select value={selectedBarber} onValueChange={setSelectedBarber}>
-                  <SelectTrigger className={!selectedBarber && cart.length > 0 ? 'border-destructive' : ''}>
-                    <SelectValue placeholder="Select barber" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {barbers.map((barber) => (
-                      <SelectItem key={barber.id} value={barber.id}>
-                        {barber.name} ({barber.commission}% commission)
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {!selectedBarber && cart.length > 0 && (
-                  <p className="text-xs text-destructive mt-1">Barber selection is required</p>
+              <>
+                <div>
+                  <label className="text-sm font-medium">
+                    Barber <span className="text-destructive">*</span>
+                  </label>
+                  <Select value={selectedBarber} onValueChange={setSelectedBarber}>
+                    <SelectTrigger className={!selectedBarber && cart.length > 0 ? 'border-destructive' : ''}>
+                      <SelectValue placeholder="Select barber" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {barbers.map((barber) => (
+                        <SelectItem key={barber.id} value={barber.id}>
+                          {barber.name} ({barber.commission}% commission)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {!selectedBarber && cart.length > 0 && (
+                    <p className="text-xs text-destructive mt-1">Barber selection is required</p>
+                  )}
+                </div>
+                {hasAftercare && (
+                  <div>
+                    <label className="text-sm font-medium">
+                      Aftercare Staff <span className="text-destructive">*</span>
+                    </label>
+                    <Select value={selectedAftercare} onValueChange={setSelectedAftercare}>
+                      <SelectTrigger className={!selectedAftercare && cart.length > 0 ? 'border-destructive' : ''}>
+                        <SelectValue placeholder="Select aftercare staff" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {aftercareStaff.map((staff) => (
+                          <SelectItem key={staff.id} value={staff.id}>
+                            {staff.name} ({staff.commission}% commission)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {!selectedAftercare && cart.length > 0 && (
+                      <p className="text-xs text-destructive mt-1">Aftercare staff required for head wash & massage</p>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
             <div>
               <label className="text-sm font-medium">Payment Method</label>
@@ -329,10 +405,19 @@ export const POS: React.FC = () => {
             </div>
             <Button 
               onClick={completeSale} 
-              disabled={cart.length === 0 || (selectedBusiness.type === 'triplek' && !selectedBarber)} 
+              disabled={
+                cart.length === 0 || 
+                currentUserRole !== 'accountant' ||
+                (selectedBusiness.type === 'triplek' && !selectedBarber) ||
+                (selectedBusiness.type === 'triplek' && hasAftercare && !selectedAftercare)
+              } 
               className="w-full"
             >
-              Complete Sale - KSh {total.toLocaleString()}
+              {currentUserRole !== 'accountant' ? (
+                'Only Accountants Can Complete Sales'
+              ) : (
+                `Complete Sale - KSh ${total.toLocaleString()}`
+              )}
             </Button>
           </CardContent>
         </Card>
