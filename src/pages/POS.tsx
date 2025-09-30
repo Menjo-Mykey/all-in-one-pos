@@ -279,9 +279,11 @@ export const POS: React.FC = () => {
             </div>
             {selectedBusiness.type === 'triplek' && (
               <div>
-                <label className="text-sm font-medium">Barber</label>
+                <label className="text-sm font-medium">
+                  Barber <span className="text-destructive">*</span>
+                </label>
                 <Select value={selectedBarber} onValueChange={setSelectedBarber}>
-                  <SelectTrigger>
+                  <SelectTrigger className={!selectedBarber && cart.length > 0 ? 'border-destructive' : ''}>
                     <SelectValue placeholder="Select barber" />
                   </SelectTrigger>
                   <SelectContent>
@@ -292,6 +294,9 @@ export const POS: React.FC = () => {
                     ))}
                   </SelectContent>
                 </Select>
+                {!selectedBarber && cart.length > 0 && (
+                  <p className="text-xs text-destructive mt-1">Barber selection is required</p>
+                )}
               </div>
             )}
             <div>
@@ -322,7 +327,11 @@ export const POS: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <Button onClick={completeSale} disabled={cart.length === 0} className="w-full">
+            <Button 
+              onClick={completeSale} 
+              disabled={cart.length === 0 || (selectedBusiness.type === 'triplek' && !selectedBarber)} 
+              className="w-full"
+            >
               Complete Sale - KSh {total.toLocaleString()}
             </Button>
           </CardContent>
